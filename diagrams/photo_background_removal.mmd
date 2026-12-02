@@ -1,0 +1,44 @@
+swimlane-beta LR
+    accTitle: BPMN - удаление фона при подготовке фото товара
+    accDescr: Продавец загружает фото, сервис удаляет фон, результат сохраняется после проверки или ручной правки.
+    subgraph seller["Продавец"]
+        start((Редактор открыт))
+        upload("Загрузить фото товара")
+        preview("Оценить предпросмотр")
+        accept{"Принять результат?"}
+        manual("Отредактировать фото вручную")
+        endEvent(((Фото обновлено)))
+        unchanged(((Фото не изменено)))
+    end
+
+    subgraph service["Контур удаления фона"]
+        validate("Проверить формат фото")
+        valid{"Фото допустимо?"}
+        error("Показать ошибку")
+        infer("Вычислить маску и качество (ML)")
+        quality{"Ответ есть и q >= 0.90?"}
+        saveModel("Сохранить обработанное фото")
+        saveManual("Сохранить ручную правку")
+        feedback("Записать исход и причину для оценки модели")
+    end
+
+    start --> upload --> validate --> valid
+    valid -- "Нет" --> error --> unchanged
+    valid -- "Да" --> infer --> quality
+    quality -- "Да" --> preview --> accept
+    quality -- "Нет" --> manual
+    accept -- "Да" --> saveModel
+    accept -- "Нет" --> manual
+    manual --> saveManual
+    saveModel --> feedback
+    saveManual --> feedback
+    feedback --> endEvent
+
+    style seller fill:#f9fbfe,stroke:#8da5bf,color:#1e2d40
+    style service fill:#f9fbfe,stroke:#8da5bf,color:#1e2d40
+    classDef task fill:#e7f0ff,stroke:#3766a0,color:#172a46
+    classDef decision fill:#fff4db,stroke:#b37c1e,color:#422c08
+    classDef event fill:#fff,stroke:#333,stroke-width:2px,color:#222
+    class upload,preview,manual,validate,error,infer,saveModel,saveManual,feedback task
+    class accept,valid,quality decision
+    class start,endEvent,unchanged event

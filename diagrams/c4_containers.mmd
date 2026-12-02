@@ -1,0 +1,37 @@
+---
+title: C4 Containers
+---
+flowchart TB
+    seller["Продавец<br/>Человек"]
+    editor["Редактор карточки Ozon Seller<br/>Внешняя система"]
+    catalog["Сервис карточек товаров<br/>Внешняя система"]
+
+    subgraph system["Контур удаления фона"]
+        direction TB
+        api["API фоторедактора<br/>HTTP API"]
+        media["Хранилище фото<br/>S3-совместимое"]
+        ml["ML-сервис удаления фона<br/>Python, ONNX Runtime"]
+        registry["Реестр моделей<br/>MLflow Model Registry"]
+        feedback["Журнал обратной связи<br/>PostgreSQL"]
+        publisher["Публикатор модели<br/>CI/CD"]
+    end
+
+    seller <-->|"Фото и результат"| editor
+    editor -->|"Фото и выбор"| api
+    api -->|"Исходное фото и предпросмотр"| media
+    api -->|"Фото на обработку"| ml
+    ml -->|"Читает версию"| registry
+    ml -->|"Маска, качество, версия"| api
+    api -->|"Результат"| editor
+    api -->|"Подтвержденное фото"| catalog
+    api -->|"Исход и причина"| feedback
+    feedback -->|"Сигналы качества"| publisher
+    publisher -->|"Публикует модель"| registry
+
+    style system fill:#f9fbfe,stroke:#8da5bf,color:#1e2d40
+    classDef person fill:#e7f0ff,stroke:#3766a0,color:#172a46
+    classDef primary fill:#d8eaff,stroke:#245c99,stroke-width:2px,color:#172a46
+    classDef external fill:#f2f2f2,stroke:#888,color:#333
+    class seller person
+    class api,media,ml,registry,feedback,publisher primary
+    class editor,catalog external

@@ -1,0 +1,24 @@
+---
+title: C4 Components
+---
+flowchart LR
+    subgraph ml["ML-сервис удаления фона"]
+        direction LR
+        request["Прием запроса<br/>HTTP: фото от API фоторедактора"]
+        prepare["Подготовка фото<br/>Python"]
+        version["Выбор версии модели<br/>Python: реестр моделей"]
+        segment["Сегментация товара<br/>ONNX Runtime"]
+        quality["Проверка результата<br/>Python: порог 0.90"]
+        response["Сборка ответа<br/>Python: маска, качество, версия или ошибка в API"]
+    end
+
+    request -->|"Фото"| prepare
+    prepare -->|"Тензор изображения"| segment
+    version -->|"Утвержденная модель"| segment
+    segment -->|"Маска и оценка"| quality
+    quality -->|"Маска или причина ручной правки"| response
+    version -->|"Версия"| response
+
+    style ml fill:#f9fbfe,stroke:#8da5bf,color:#1e2d40
+    classDef component fill:#d8eaff,stroke:#245c99,stroke-width:2px,color:#172a46
+    class request,prepare,version,segment,quality,response component
